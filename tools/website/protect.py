@@ -45,7 +45,7 @@ UNLOCK_PAGE = """<!doctype html>
 :root[data-theme=dark]{--bg:#000;--fg:#f5f5f7;--card:#1d1d1f;--line:#424245;--dim:#a1a1a6}
 body{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:radial-gradient(ellipse at top,#2585ef24,transparent 62%),var(--bg);color:var(--fg)}
 site-appearance{position:absolute;right:18px;top:14px}
-site-appearance select{font:inherit;font-size:14px;padding:7px 12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:18px;cursor:pointer}
+site-appearance button{display:flex;padding:8px;border:0;background:none;color:var(--fg);cursor:pointer}
 form{box-shadow:0 22px 80px #0001;border:1px solid var(--line);background:var(--card);padding:36px 32px 28px;border-radius:24px;max-width:320px;width:calc(100vw - 96px);text-align:center}
 svg{display:block;margin:0 auto 16px}label{font-weight:600;line-height:1.5}
 input,button{font:inherit;box-sizing:border-box;width:100%;padding:11px 14px;margin-top:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}

@@ -25,11 +25,9 @@ body:has(.portfolio) .header{border-bottom:0}
 .header a{transition:none}
 .header a:hover{color:var(--link)}
 .header .logo-switches{gap:8px}
-.header site-appearance select{border-color:transparent;background:var(--entry)}
-site-appearance select{font:inherit;font-size:13px;line-height:1.4;cursor:pointer;border:1px solid var(--border);background:var(--theme);color:var(--primary);padding:5px 8px;border-radius:18px}
-site-appearance select:hover{border-color:var(--secondary)}
+site-appearance button{display:flex;padding:6px;border:0;background:none;color:var(--primary);cursor:pointer;border-radius:50%}
+site-appearance button:hover{color:var(--link)}
 @media(max-width:440px){
-  .vault-bar site-appearance select{padding:5px 2px;font-size:12px}
   .vault-bar strong{display:none}
   .vault-bar #browse{margin-right:auto}
 }
