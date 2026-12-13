@@ -104,3 +104,13 @@ def test_every_chart_level_has_a_sync_entry():
     assert not missing, (
         f"published but never synced: {missing} -- these PNGs would exist only "
         "on the machine that generated them")
+
+
+def test_daily_post_ships_its_chart_when_the_caller_passes_none(monkeypatch):
+    """The batch deploy in daily_merge and public_api call generate_hugo_post without a chart."""
+    from summarize import formatter
+    seen = {}
+    monkeypatch.setattr(formatter, "generate_period_hugo_post", lambda *a, **kw: seen.update(kw))
+    d = date(2026, 6, 3)
+    formatter.generate_hugo_post("body", d, Path("site"))
+    assert seen["chart_path"] == charts.chart_path_for("daily", d)

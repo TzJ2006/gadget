@@ -349,6 +349,10 @@ def generate_hugo_post(markdown_body: str, target_date: date, hugo_site: Path,
         content_parts=("bugJournal", "daily"),
         filename=f"{target_date.isoformat()}.md",
         chart_path=chart_path,
+    if chart_path is None:
+        # The saved Markdown already links the chart, so every deploy path must ship the PNG.
+        from .charts import chart_path_for
+        chart_path = chart_path_for("daily", target_date)
         chart_image_subdir="daily",
         api=api, force=force, overwrite_human=overwrite_human,
         engine=engine, pbar=pbar,

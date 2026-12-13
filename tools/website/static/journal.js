@@ -199,7 +199,8 @@
       if (token !== generation || locked) return;
       const article = doc.querySelector(".post-single");
       if (!article) throw Error("No article");
-      article.querySelectorAll("script,style,iframe,object,embed,.post-footer,.post-meta,.breadcrumbs").forEach(el => el.remove());
+      // The usage card ships its own stylesheet right before it; every other inline sheet is dropped.
+      article.querySelectorAll("script,style:not(:has(+ .usage-card)),iframe,object,embed,.post-footer,.post-meta,.breadcrumbs").forEach(el => el.remove());
       for (const el of article.querySelectorAll("*")) {
         for (const attr of [...el.attributes]) {
           if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
