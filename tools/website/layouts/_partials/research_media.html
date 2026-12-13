@@ -1,7 +1,60 @@
 {{ $zh := eq .Language.Lang "zh" }}
+{{ if .IsHome }}
+<div class="stage" id="demo">
+  <div class="stage-copy">
+    <p class="eyebrow">RECOVERBENCH / MUJOCO</p>
+    <h2>{{ if $zh }}出错之后，<br>下一步怎么做？{{ else }}What happens<br>after a mistake?{{ end }}</h2>
+    <p>{{ if $zh }}回放穿线任务的仿真轨迹，观察机械臂如何调整动作。{{ else }}Watch the arm adjust its motion in two replays of the Threading task.{{ end }}</p>
+    <div class="scenes">
+      <button data-scene="collision-recovery" aria-pressed="true">{{ if $zh }}碰撞恢复{{ else }}Collision{{ end }}</button>
+      <button data-scene="grasp-recovery" aria-pressed="false">{{ if $zh }}抓取纠偏{{ else }}Missed grasp{{ end }}</button>
+    </div>
+    <a href="https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark">{{ if $zh }}数据与来源{{ else }}Dataset and source{{ end }} ↗</a>
+  </div>
+  <figure>
+    <video controls playsinline preload="none" muted loop width="256" height="256" poster="/media/recoverbench/collision-recovery.webp" src="/media/recoverbench/collision-recovery.mp4" aria-label="{{ if $zh }}碰撞恢复{{ else }}Collision{{ end }}"></video>
+    <button id="playback" hidden></button>
+  </figure>
+</div>
+<script>
+(() => {
+  const video = document.querySelector("#demo video"), toggle = document.querySelector("#playback");
+  const scenes = document.querySelectorAll("#demo [data-scene]");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let requested = !motion.matches && !navigator.connection?.saveData, visible = false;
+  const sync = () => {
+    toggle.textContent = video.paused ? "▶" : "Ⅱ";
+    toggle.setAttribute("aria-label", video.paused ? {{ if $zh }}"播放"{{ else }}"Play"{{ end }} : {{ if $zh }}"暂停"{{ else }}"Pause"{{ end }});
+  };
+  function update() {
+    if (requested && visible && !document.hidden) video.play().catch(sync);
+    else video.pause();
+    sync();
+  }
+  video.controls = false;
+  toggle.hidden = false;
+  video.onplay = video.onpause = sync;
+  toggle.onclick = () => { requested = video.paused; update(); };
+  for (const button of scenes) button.onclick = () => {
+    for (const other of scenes) other.setAttribute("aria-pressed", other === button);
+    const path = "/media/recoverbench/" + button.dataset.scene;
+    video.poster = path + ".webp";
+    video.src = path + ".mp4";
+    video.setAttribute("aria-label", button.textContent);
+    requested = true;
+    update();
+  };
+  sync();
+  document.addEventListener("visibilitychange",update);
+  motion.onchange = () => { requested = !motion.matches; update(); };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(video);
+})();
+</script>
+{{ else }}
 <div class="research-media">
 {{ range slice (dict "slug" "collision-recovery" "zh" "碰撞后的恢复" "en" "Recovery after a collision") (dict "slug" "grasp-recovery" "zh" "抓取姿态错误后的恢复" "en" "Recovery from an incorrect grasp") }}
 <figure><video controls playsinline preload="none" poster="{{ printf "media/recoverbench/%s.webp" .slug | relURL }}" width="256" height="256" aria-label="{{ if $zh }}{{ .zh }}，RecoverBench 仿真回放{{ else }}{{ .en }}, RecoverBench simulation replay{{ end }}"><source src="{{ printf "media/recoverbench/%s.mp4" .slug | relURL }}" type="video/mp4">{{ if $zh }}浏览器不支持视频播放。{{ else }}Your browser does not support video playback.{{ end }}<a href="{{ printf "media/recoverbench/%s.mp4" .slug | relURL }}">{{ if $zh }}下载视频{{ else }}Download video{{ end }}</a></video><figcaption>{{ if $zh }}{{ .zh }}{{ else }}{{ .en }}{{ end }}</figcaption></figure>
 {{ end }}
 <p class="media-caption">{{ if $zh }}RecoverBench 项目演示：按保存的仿真状态重渲染的恢复轨迹。{{ else }}RecoverBench demonstrations, recovery trajectories re-rendered from recorded simulation states.{{ end }} <a href="https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark">{{ if $zh }}数据与来源{{ else }}Dataset and source{{ end }} ↗</a></p>
 </div>
+{{ end }}

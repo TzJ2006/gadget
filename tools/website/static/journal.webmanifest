@@ -1,0 +1,10 @@
+{
+  "name": "TzJ Journals",
+  "short_name": "Journals",
+  "start_url": "/bugjournal/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161617",
+  "theme_color": "#161617",
+  "icons": [{"src":"/images/icon.png","sizes":"any","type":"image/png"}]
+}

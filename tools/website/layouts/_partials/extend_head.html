@@ -1,3 +1,5 @@
+<script src="{{ "appearance.js" | relURL }}"></script>
+{{ if and .IsPage .File (in (slice "resume" "projects" "library") (lower .File.ContentBaseName)) }}<script>document.documentElement.dataset.page = {{ .File.ContentBaseName | lower }};</script>{{ end }}
 {{- if (not site.Params.disableLangToggle) }}
 <script>
 (function() {

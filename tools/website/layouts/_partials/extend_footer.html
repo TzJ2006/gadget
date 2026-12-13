@@ -1,3 +1,23 @@
+<script>
+(() => {
+    let g = 0;
+    document.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.target.closest("input,textarea,select,[contenteditable]")) return;
+        if (event.key === "j" && Date.now() - g < 900) location.assign({{ "bugjournal/" | relLangURL }});
+        g = event.key === "g" ? Date.now() : 0;
+    });
+    const article = document.querySelector(".post-single");
+    if (article) {
+        const bar = document.createElement("progress");
+        bar.className = "reading-progress";
+        bar.setAttribute("aria-label", {{ if eq .Lang "zh" }}"阅读进度"{{ else }}"Reading progress"{{ end }});
+        document.body.append(bar);
+        const update = () => bar.value = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        addEventListener("scroll", update, { passive: true });
+        update();
+    }
+})();
+</script>
 {{- if (not site.Params.disableLangToggle) }}
 <script>
 (function() {

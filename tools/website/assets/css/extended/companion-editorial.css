@@ -3,7 +3,7 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 body.list{background:var(--theme)}
 a{transition:color .18s,background .18s}
-.header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--theme) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent)}
+.header{position:sticky;top:0;z-index:30;background:var(--theme);border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent)}
 .header-nav{min-height:56px;align-items:center;gap:12px 24px}
 .logo>a{font-size:19px;letter-spacing:-.6px}
 .logo-switches{gap:3px}
@@ -34,10 +34,10 @@ a{transition:color .18s,background .18s}
 .project-panel p{font-size:16px;line-height:1.7;color:var(--secondary);margin:0 0 22px}
 .project-panel .eyebrow{font-size:10px;margin-bottom:12px}
 .panel-link{margin-top:auto}
-.project-feature{background:#101723;color:#f5f5f7;justify-content:space-between}
-.project-feature h3{font-size:40px;color:#f5f5f7}
-.project-feature p,.project-feature .eyebrow{color:#b9c4d3}
-.project-feature .panel-link{color:#7cbdff}
+.project-feature{justify-content:space-between}
+.project-feature h3{font-size:40px;color:var(--primary)}
+.project-feature p,.project-feature .eyebrow{color:var(--secondary)}
+.project-feature .panel-link{color:var(--link)}
 .project-stack{display:grid;gap:20px}
 
 

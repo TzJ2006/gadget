@@ -24,7 +24,16 @@ def test_blog_home(tmp_path):
         html = unescape((output / language / "index.html").read_text(encoding="utf-8"))
         assert 'class="portfolio"' in html
         assert '<video controls playsinline preload="none"' in html
-        assert 'id="theme-toggle"' in html
+        assert '<site-appearance id="theme-toggle">' in html
+        assert '/appearance.js' in html and (output / "appearance.js").exists()
+        assert 'getElementById("theme-toggle").addEventListener' not in html
+        assert 'data-scene="collision-recovery"' in html and 'data-scene="grasp-recovery"' in html
+        assert 'id="playback"' in html and 'prefers-reduced-motion' in html
+        assert f'/{prefix}bugjournal/' in html
+        directory = (output / language / "bugjournal/index.html").read_text(encoding="utf-8")
+        assert 'id="vault"' in directory and 'id="journal-timeline"' in directory
+        assert 'data-kind="daily" data-slug="2026-02-17"' in directory
+        assert (output / "journal.js").exists() and (output / "journal.webmanifest").exists()
         assert 'class="research-art"' not in html
         for section in ("projects", "posts", "library", "resume"):
             assert f'/{prefix}{section}/' in html

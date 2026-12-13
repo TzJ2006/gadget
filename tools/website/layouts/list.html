@@ -42,11 +42,11 @@
 </div>
 {{- end }}
 
-{{- $pages := union .RegularPages .Sections }}
+{{- if and (eq (lower .Section) "bugjournal") (eq . .FirstSection) }}
+{{- partial "journal_timeline.html" . }}
+{{- else }}
 
-{{- if and .IsSection (eq .Section "bugJournal") }}
-{{- $pages = .Sections }}
-{{- end }}
+{{- $pages := union .RegularPages .Sections }}
 
 {{- if .IsHome }}
 {{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
@@ -124,6 +124,8 @@
   </nav>
 </footer>
 {{- end }}
+
+{{- end }}{{/* end journal home */}}
 
 {{- end }}{{/* end profileMode */}}
 

@@ -1,0 +1,43 @@
+{{- $zh := eq .Lang "zh" -}}
+<div id="vault">
+  <header class="vault-bar">
+    <a href="{{ "" | relLangURL }}">‹ TzJ</a>
+    <button id="browse" aria-controls="shelf" aria-expanded="false">{{ if $zh }}目录{{ else }}Browse{{ end }}</button>
+    <strong>{{ if $zh }}工作日志{{ else }}Journals{{ end }}</strong>
+    <button id="language">{{ if $zh }}EN{{ else }}中文{{ end }}</button>
+    <site-appearance></site-appearance>
+    <button class="journal-lock">{{ if $zh }}锁定{{ else }}Lock{{ end }}</button>
+  </header>
+  <aside id="shelf">
+    <input id="journal-search" type="search" autocomplete="off" placeholder="{{ if $zh }}搜索全部日志  /{{ else }}Search all journals  /{{ end }}" aria-label="{{ if $zh }}搜索日志{{ else }}Search journals{{ end }}">
+    <nav id="periods">
+      {{ range $i, $type := slice "daily" "weekly" "monthly" "yearly" }}
+      <button data-kind="{{ $type }}">{{ if $zh }}{{ index (slice "日" "周" "月" "年") $i }}{{ else }}{{ index (slice "Day" "Week" "Month" "Year") $i }}{{ end }}</button>
+      {{ end }}
+    </nav>
+    <div id="calendar"></div>
+    <div id="resume"></div>
+    <p id="journal-note" role="status"></p>
+    <div id="journal-results"></div>
+    <div id="journal-timeline">
+    {{ range $i, $month := .RegularPagesRecursive.GroupByDate "2006-01" }}
+      <details class="journal-month" {{ if not $i }}open{{ end }}>
+        <summary>{{ .Key }}</summary>
+        {{ range .Pages.ByDate.Reverse }}
+        <a href="{{ .RelPermalink }}" title="{{ .Summary | plainify | htmlUnescape | truncate 130 }}" data-date="{{ .Date.Format "2006-01-02" }}" data-kind="{{ path.Base .Parent.RelPermalink }}" data-slug="{{ .File.ContentBaseName | lower }}">
+          <time>{{ .Date.Format "01-02" }}</time><span>{{ .Title }}</span>
+        </a>
+        {{ end }}
+      </details>
+    {{ end }}
+    </div>
+  </aside>
+  <main id="reader" tabindex="-1">
+    <progress class="reading-progress" aria-label="{{ if $zh }}阅读进度{{ else }}Reading progress{{ end }}"></progress>
+    <div id="paper">
+      <nav id="related"></nav>
+      <div id="entry" aria-live="polite"></div>
+      <nav id="adjacent"></nav>
+    </div>
+  </main>
+</div>

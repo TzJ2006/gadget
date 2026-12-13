@@ -27,7 +27,7 @@ def site(tmp_path):
     (tmp_path / "index.json").write_text(json.dumps([
         {"permalink": "https://x.io/bugjournal/daily/2026-01-01/", "content": SECRET},
         {"permalink": "https://x.io/posts/hello/", "content": "public post"}]), encoding="utf-8")
-    (tmp_path / "sitemap.xml").write_text("<loc>https://x.io/bugjournal/daily/2026-01-01/</loc>", encoding="utf-8")
+    (tmp_path / "sitemap.xml").write_text("<urlset><url><loc>https://x.io/bugjournal/daily/2026-01-01/</loc></url><url><loc>/posts/</loc></url></urlset>", encoding="utf-8")
     return tmp_path
 
 
@@ -35,11 +35,19 @@ def test_reports_are_encrypted_and_removed_from_public_listings(tmp_path, monkey
     monkeypatch.setattr(protect, "ITERATIONS", 1000)
     public = site(tmp_path)
     assert protect.protect(public, "pw") == 2
+    assert (public / "sitemap.xml").read_text() == "<urlset><url><loc>/posts/</loc></url></urlset>"
     assert not (public / "bugjournal/index.xml").exists()
     for path in public.rglob("*"):
         if path.is_file():
-            assert SECRET not in path.read_text(encoding="utf-8"), path
+            assert SECRET.encode() not in path.read_bytes(), path
+    opened = lambda name: protect.decrypt(protect.derive_key("pw"), (public / "bugjournal" / name).read_bytes())
+    assert json.loads(opened("search.enc")) == ["search-2026-01.enc"]  # search still works once the journal is unlocked
+    assert [e["content"] for e in json.loads(protect.gzip.decompress(opened("search-2026-01.enc")))] == [SECRET]
     page = (public / "bugjournal/daily/2026-01-01/index.html").read_text(encoding="utf-8")
+    assert 'src="/journal.js"' in page and 'document.write(' not in page
+    assert 'localStorage.setItem' not in page
+    assert '<input id="r" type="checkbox">' in page  # remembering the device is opt-in: never pre-checked
+    assert 'src="/appearance.js"' in page and '<site-appearance>' in page
     data = protect.base64.b64decode(page.split('DATA="')[1].split('"')[0])
     assert protect.decrypt(protect.derive_key("pw"), data) == b"<html>%s</html>" % SECRET.encode()
     with pytest.raises(Exception):
