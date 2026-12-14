@@ -8,6 +8,25 @@
     });
     const article = document.querySelector(".post-single");
     if (article) {
+        // Same preferences as the journal reader (journal.js keeps them under "journal-type").
+        const fields = [...document.querySelectorAll("#typography [data-pref]")];
+        const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
+        let prefs = {...defaults};
+        try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
+        const apply = () => {
+            for (const field of fields) field.value = prefs[field.dataset.pref];
+            article.style.setProperty("--reading-size", prefs.size + "px");
+            article.style.setProperty("--reading-width", prefs.width + "px");
+            article.style.setProperty("--reading-leading", prefs.spacing);
+            article.dataset.font = prefs.font;
+            const size = document.querySelector("#size-value");
+            if (size) size.value = prefs.size + " px";
+        };
+        const change = () => { apply(); try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {} };
+        for (const field of fields) field.oninput = () => { prefs[field.dataset.pref] = field.value; change(); };
+        const reset = document.querySelector("#reset-reading");
+        if (reset) reset.onclick = () => { prefs = {...defaults}; change(); };
+        apply();
         const bar = document.createElement("progress");
         bar.className = "reading-progress";
         bar.setAttribute("aria-label", {{ if eq .Lang "zh" }}"阅读进度"{{ else }}"Reading progress"{{ end }});

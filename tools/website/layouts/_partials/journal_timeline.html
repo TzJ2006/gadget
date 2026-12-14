@@ -4,6 +4,7 @@
     <a href="{{ "" | relLangURL }}">‹ TzJ</a>
     <button id="browse" aria-controls="shelf" aria-expanded="false">{{ if $zh }}目录{{ else }}Browse{{ end }}</button>
     <strong>{{ if $zh }}工作日志{{ else }}Journals{{ end }}</strong>
+    {{ partial "reading_settings.html" . }}
     <button id="language">{{ if $zh }}EN{{ else }}中文{{ end }}</button>
     <site-appearance></site-appearance>
     <button class="journal-lock">{{ if $zh }}锁定{{ else }}Lock{{ end }}</button>
@@ -33,10 +34,15 @@
     </div>
   </aside>
   <main id="reader" tabindex="-1">
+    <div id="reading-tools">
+      <select id="chapters" aria-label="{{ if $zh }}跳转章节{{ else }}Jump to section{{ end }}"></select>
+      <span id="percentage"></span>
+      <nav id="step"></nav>
+    </div>
     <progress class="reading-progress" aria-label="{{ if $zh }}阅读进度{{ else }}Reading progress{{ end }}"></progress>
     <div id="paper">
-      <nav id="related"></nav>
       <div id="entry" aria-live="polite"></div>
+      <nav id="related"></nav>
       <nav id="adjacent"></nav>
     </div>
   </main>

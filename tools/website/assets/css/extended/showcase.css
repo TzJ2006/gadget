@@ -6,10 +6,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Ping
 .reading-progress::-webkit-progress-bar{background:transparent}
 .reading-progress::-webkit-progress-value{background:var(--link)}
 .reading-progress::-moz-progress-bar{background:var(--link)}
-.post-single{max-width:750px;margin:auto}
+/* Column grows with the window: the Aa width is the floor, 1.5x of it the ceiling. */
+.main:has(.post-single){max-width:none}
+.post-single{max-width:clamp(min(100%,var(--reading-width,680px)),64%,calc(var(--reading-width,680px)*1.5));margin:auto}
 .post-content :is(h2,h3,h4){scroll-margin-top:115px}
 .post-single details.toc{border:0;background:var(--entry);padding:16px 22px;border-radius:18px}
 :is([data-page=projects],[data-page=library],[data-page=resume]) .post-single{max-width:none}
+:is([data-page=projects],[data-page=library],[data-page=resume]) .main{max-width:var(--main-width)}
 :is([data-page=projects],[data-page=library],[data-page=resume]) .post-header{padding:24px 0;border-bottom:1px solid var(--border)}
 :is([data-page=projects],[data-page=library],[data-page=resume]) .post-title{font-size:clamp(40px,6vw,72px)}
 :is([data-page=library],[data-page=projects]) .post-content>h2{margin-bottom:0;padding:26px 28px 8px;border-radius:24px 24px 0 0;background:var(--entry)}

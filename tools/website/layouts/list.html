@@ -90,7 +90,10 @@
   </header>
   {{- if (ne (.Param "hideSummary") true) }}
   <div class="entry-content">
-    <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
+    {{- /* Generated posts carry no summary; show their first paragraph, never the whole prompt and tables. */}}
+    {{- $summary := .Params.summary }}
+    {{- if not $summary }}{{ with findRE `(?s)<p>.*?</p>` .Content 1 }}{{ $summary = index . 0 | plainify | htmlUnescape | truncate 160 }}{{ end }}{{ end }}
+    <p>{{ $summary | default (.Summary | plainify | htmlUnescape | truncate 160) }}</p>
   </div>
   {{- end }}
   {{- if not (.Param "hideMeta") }}

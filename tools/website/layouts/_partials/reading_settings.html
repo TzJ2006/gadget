@@ -1,0 +1,30 @@
+{{- $zh := eq .Language.Lang "zh" -}}
+    <details id="typography">
+      <summary aria-label="{{ if $zh }}阅读设置{{ else }}Reading settings{{ end }}">Aa</summary>
+      <div>
+        <label>{{ if $zh }}字号{{ else }}Size{{ end }} <output id="size-value"></output>
+          <input type="range" min="15" max="25" data-pref="size">
+        </label>
+        <label>{{ if $zh }}字体{{ else }}Font{{ end }}
+          <select data-pref="font">
+            <option value="sans">{{ if $zh }}系统默认{{ else }}System{{ end }}</option>
+            <option value="serif">{{ if $zh }}宋体 / 衬线{{ else }}Serif{{ end }}</option>
+          </select>
+        </label>
+        <label>{{ if $zh }}行距{{ else }}Spacing{{ end }}
+          <select data-pref="spacing">
+            <option value="1.55">{{ if $zh }}紧凑{{ else }}Compact{{ end }}</option>
+            <option value="1.8">{{ if $zh }}标准{{ else }}Standard{{ end }}</option>
+            <option value="2.05">{{ if $zh }}宽松{{ else }}Relaxed{{ end }}</option>
+          </select>
+        </label>
+        <label>{{ if $zh }}栏宽{{ else }}Width{{ end }}
+          <select data-pref="width">
+            <option value="560">{{ if $zh }}窄{{ else }}Narrow{{ end }}</option>
+            <option value="680">{{ if $zh }}标准{{ else }}Standard{{ end }}</option>
+            <option value="820">{{ if $zh }}宽{{ else }}Wide{{ end }}</option>
+          </select>
+        </label>
+        <button id="reset-reading">{{ if $zh }}恢复默认{{ else }}Reset to defaults{{ end }}</button>
+      </div>
+    </details>

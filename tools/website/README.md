@@ -17,7 +17,12 @@ Use `\(x + y\)` for inline math and `\[...\]` or `$$...$$` for display math. Hug
 Open **Journal** in the navigation or press `g` then `j`. The encrypted reader opens
 the last unfinished entry or the latest daily report. Use `/` for search, the left
 and right arrows to move between reports of the same period, and `Esc` to lock.
-On mobile, **Browse** opens the calendar and search.
+**Browse** or `[` toggles the sidebar. On mobile it switches between reading
+and the calendar. The section menu above the text jumps to a heading, and
+search results highlight the first matching term in the report when available.
+Use **Aa** to adjust font, size, line spacing and column width. These preferences
+are shared by both languages. Reading position follows the visible paragraph
+when you change the layout.
 
 The browser holds the key in memory until you lock, leave, reload, or spend 15
 minutes idle. Tick **Remember this device** on the unlock page (off by default)

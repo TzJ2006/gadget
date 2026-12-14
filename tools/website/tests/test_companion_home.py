@@ -32,6 +32,7 @@ def test_blog_home(tmp_path):
         assert f'/{prefix}bugjournal/' in html
         directory = (output / language / "bugjournal/index.html").read_text(encoding="utf-8")
         assert 'id="vault"' in directory and 'id="journal-timeline"' in directory
+        assert 'id="chapters"' in directory and 'id="typography"' in directory
         assert 'data-kind="daily" data-slug="2026-02-17"' in directory
         assert (output / "journal.js").exists() and (output / "journal.webmanifest").exists()
         assert 'class="research-art"' not in html

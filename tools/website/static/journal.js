@@ -37,6 +37,9 @@
     if (locked) return;
     locked = true;
     generation++;
+    headings = [];
+    positions.clear();
+    clearTimeout(saving);
     clearTimeout(timer);
     if (notify) channel?.postMessage("lock");
     key = current = rows = searchIndex = null;
@@ -87,7 +90,124 @@
     return a;
   }
 
-  // Store only encrypted reading position. The key lives solely in this tab's memory.
+  const smallScreen = matchMedia("(max-width:760px)");
+  const defaults = {size:"18", font:"sans", spacing:"1.8", width:"680"};
+  let headings = [], positions = new Map(), saving;
+  const topEdge = () => $("#reading-tools").getBoundingClientRect().bottom + 16;
+  function position() {
+    const reader = $("#reader");
+    const fraction = reader.scrollTop / Math.max(1, reader.scrollHeight - reader.clientHeight);
+    const blocks = $("#entry .post-content")?.children;
+    if (!blocks || fraction <= 0 || fraction >= .99) return {fraction};
+    // Locate the first visible paragraph without scanning the whole report on scroll.
+    const top = topEdge();
+    let lo = 0, hi = blocks.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (blocks[mid].getBoundingClientRect().bottom <= top) lo = mid+1;
+      else hi = mid;
+    }
+    const rect = blocks[lo]?.getBoundingClientRect();
+    if (!rect?.height || (lo === 0 && rect.top > top)) return {fraction};
+    return {fraction, block:lo, offset:(top-rect.top)/rect.height};
+  }
+  function restore(saved) {
+    const reader = $("#reader");
+    const block = $("#entry .post-content")?.children[saved?.block];
+    if (block) {
+      const rect = block.getBoundingClientRect();
+      reader.scrollTop += rect.top - topEdge() + rect.height*saved.offset;
+    } else reader.scrollTop = (reader.scrollHeight-reader.clientHeight) * (saved?.fraction || 0);
+    updateProgress();
+  }
+  function displayShelf(show) {
+    const vault = $("#vault"), button = $("#browse");
+    const mobile = smallScreen.matches;
+    const saved = !mobile && current && $("#reader").clientHeight && position();
+    vault.classList.toggle("browsing", mobile && show);
+    vault.classList.toggle("focused", !mobile && !show);
+    button.setAttribute("aria-expanded",show);
+    button.textContent = mobile && show ? label("Read","阅读") : label("Browse","日志");
+    if (saved) restore(saved);
+  }
+  smallScreen.addEventListener("change", () => { if ($("#vault")) displayShelf(!smallScreen.matches); });
+
+  function setupReading() {
+    const panel = $("#typography"), fields = [...panel.querySelectorAll("[data-pref]")];
+    let prefs = {...defaults};
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem("journal-type"))); } catch {}
+    function apply(save) {
+      const saved = current && $("#reader").clientHeight && position();
+      const paper = $("#paper");
+      for (const field of fields) {
+        const name = field.dataset.pref;
+        field.value = prefs[name];
+        if (!field.value) field.value = defaults[name];
+        prefs[name] = field.value;
+      }
+      paper.style.setProperty("--reading-size",prefs.size+"px");
+      paper.style.setProperty("--reading-width",prefs.width+"px");
+      paper.style.setProperty("--reading-leading",prefs.spacing);
+      paper.dataset.font = prefs.font;
+      $("#size-value").value = prefs.size+" px";
+      if (save) {
+        try { localStorage.setItem("journal-type", JSON.stringify(prefs)); } catch {}
+      }
+      if (saved) restore(saved);
+    }
+    for (const field of fields) field.oninput = () => {
+      prefs[field.dataset.pref] = field.value;
+      apply(true);
+    };
+    $("#reset-reading").onclick = () => { prefs = {...defaults}; apply(true); };
+    apply(false);
+    displayShelf(!smallScreen.matches);
+  }
+
+  function outline(article) {
+    const menu = $("#chapters"), content = article.querySelector(".post-content");
+    const title = article.querySelector(".post-title");
+    menu.replaceChildren(new Option(label("Contents · Top","章节 · 回到开头"),"0"));
+    headings = [...article.querySelectorAll(".post-content :is(h2,h3)")];
+    for (const [i,h] of headings.entries()) {
+      const text = h.textContent.replace(/#\s*$/,"").trim();
+      menu.add(new Option((h.tagName === "H3" ? "　· " : "")+text, i+1));
+    }
+    menu.onchange = () => {
+      const heading = headings[menu.selectedIndex-1];
+      if (heading) heading.scrollIntoView({block:"start"});
+      else $("#reader").scrollTop = 0;
+      $("#reader").focus({preventScroll:true});
+    };
+    if (headings.length) article.querySelector("details.toc")?.remove();
+    if (!title || !content) return;
+    const text = content.textContent;
+    const han = (text.match(/\p{Script=Han}/gu) || []).length;
+    const words = (text.match(/[a-z0-9]+/gi) || []).length;
+    const minutes = Math.max(1,Math.round(han/400 + words/225));
+    const meta = document.createElement("p");
+    meta.className = "entry-caption";
+    const kind = current.dataset.kind;
+    const period = {daily:["Daily","日报"],weekly:["Weekly","周报"],monthly:["Monthly","月报"],yearly:["Yearly","年报"]}[kind];
+    meta.textContent = [period && label(...period), !title.textContent.includes(current.dataset.date) && current.dataset.date,
+      minutes + label(" min read"," 分钟阅读")].filter(Boolean).join("   ·   ");
+    title.before(meta);
+  }
+  function updateProgress() {
+    const reader = $("#reader");
+    if (!reader?.clientHeight) return;
+    const fraction = Math.min(1, Math.max(0,reader.scrollTop / Math.max(1,reader.scrollHeight-reader.clientHeight)));
+    $("#reader progress").value = fraction;
+    $("#percentage").textContent = Math.round(fraction*100)+"%";
+    const top = topEdge()+30;
+    let lo = 0, hi = headings.length;
+    while (lo < hi) {
+      const mid = (lo+hi) >> 1;
+      if (headings[mid].getBoundingClientRect().top <= top) lo = mid+1;
+      else hi = mid;
+    }
+    if (document.activeElement !== $("#chapters")) $("#chapters").selectedIndex = lo;
+  }
   async function bookmark() {
     try {
       const data = localStorage.getItem("journal-position");
@@ -95,31 +215,46 @@
       const saved = JSON.parse(decoder.decode(await decrypt(bytes(data))));
       const row = rows.find(r => r.pathname === saved.path);
       if (row && saved.fraction > .01 && saved.fraction < .99) {
-        row.dataset.resume = saved.fraction;
+        if (!positions.has(row.pathname)) positions.set(row.pathname,saved);
         $("#resume").replaceChildren(link(row, label("Continue · ", "续读 · ") + row.dataset.date));
         return row;
       }
     } catch {} // A changed password or disabled storage does not block reading.
   }
-  let saving;
   function progress() {
-    const reader = $("#reader");
-    const fraction = reader.scrollTop / Math.max(1, reader.scrollHeight - reader.clientHeight);
-    $("progress").value = fraction;
+    if (!$("#reader")?.clientHeight || !current) return;
+    updateProgress();
     clearTimeout(saving);
-    if (!current || !fraction) return;
-    const path = current.pathname;
     saving = setTimeout(async () => {
-      if (!key) return;
+      if (!key || !current || !$("#reader")?.clientHeight) return;
       try {
+        const path = current.pathname, saved = position();
+        positions.set(path,saved);
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const plain = encoder.encode(JSON.stringify({path, fraction}));
+        const plain = encoder.encode(JSON.stringify({path, ...saved}));
         const encrypted = await crypto.subtle.encrypt({name:"AES-GCM",iv}, key, plain);
         localStorage.setItem("journal-position", btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted))));
       } catch {}
     }, 180);
   }
-
+  function findPassage(article, term) {
+    const body = article.querySelector(".post-content");
+    if (!term || !body) return;
+    const walker = document.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest("style,button,svg")) continue;
+      const i = node.data.toLowerCase().indexOf(term);
+      if (i < 0) continue;
+      const mark = document.createElement("mark");
+      const match = node.splitText(i);
+      match.splitText(term.length);
+      match.replaceWith(mark);
+      mark.append(match);
+      mark.scrollIntoView({block:"center"});
+      break;
+    }
+  }
   function calendar(month) {
     const grid = $("#calendar");
     grid.replaceChildren();
@@ -172,6 +307,15 @@
     const i = same.indexOf(current);
     const nav = $("#adjacent"), related = $("#related");
     nav.replaceChildren();
+    const step = $("#step");
+    step.replaceChildren();
+    for (const [neighbor,arrow,name] of [[same[i+1],"‹",label("Older","上一篇")],[same[i-1],"›",label("Newer","下一篇")]]) {
+      if (!neighbor) continue;
+      const a = link(neighbor,arrow);
+      a.title = name+" · "+neighbor.dataset.date;
+      a.setAttribute("aria-label",a.title);
+      step.append(a);
+    }
     related.replaceChildren();
     if (same[i+1]) nav.append(link(same[i+1], label("← Older","← 上一篇")));
     if (same[i-1]) nav.append(link(same[i-1], label("Newer →","下一篇 →")));
@@ -186,10 +330,11 @@
       }
     }
   }
-  async function read(row, html, push = true) {
+  async function read(row, html, push = true, term = "") {
     const token = ++generation;
-    $("#vault").classList.remove("browsing");
-    $("#browse").setAttribute("aria-expanded","false");
+    if (smallScreen.matches) displayShelf(false);
+    if (current && $("#reader").clientHeight) positions.set(current.pathname,position());
+    clearTimeout(saving);
     if (!row) {
       $("#entry").textContent = label("No entries yet","暂无日志");
       return;
@@ -225,20 +370,25 @@
       current = row;
       current.setAttribute("aria-current","page");
       $("#entry").replaceChildren(article);
+      outline(article);
       $("#reader").focus({preventScroll:true});
       if (push && location.pathname !== row.pathname) history.pushState(null,"",row.pathname);
+      const query = $("#journal-search").value.trim();
+      const message = $("#journal-note").textContent;
       filter(row.dataset.kind);
+      if (query) $("#journal-note").textContent = message;
       calendar(row.dataset.date.slice(0,7));
-      if ($("#journal-search").value.trim()) $("#calendar").hidden = true;
+      if (query) $("#calendar").hidden = true;
       navigate();
-      const reader = $("#reader");
-      reader.scrollTop = (reader.scrollHeight-reader.clientHeight) * Number(row.dataset.resume || 0);
-      delete row.dataset.resume;
-      progress();
+      restore(positions.get(row.pathname));
+      findPassage(article,term);
       if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     } catch {
       if (!locked && token === generation) {
         current = null;
+        headings = [];
+        $("#chapters").replaceChildren();
+        $("#step").replaceChildren();
         $("#entry").textContent = label("Unable to open this entry. Try again.","打开失败，请重试。");
         $("#related").replaceChildren();
         $("#adjacent").replaceChildren();
@@ -311,6 +461,8 @@
       document.documentElement.classList.add("vault-open");
     }
     base = root;
+    clearTimeout(saving);
+    headings = [];
     current = searchIndex = null;
     document.title = label("Journals","工作日志");
     document.documentElement.lang = label("en","zh");
@@ -318,11 +470,20 @@
     rows = [...vault.querySelectorAll(".journal-month a")].sort((a,b) => b.dataset.date.localeCompare(a.dataset.date));
     $("#reader").onscroll = progress;
     $("#journal-search").oninput = search;
-    $("#browse").onclick = () => $("#browse").setAttribute("aria-expanded",vault.classList.toggle("browsing"));
+    setupReading();
+    $("#browse").onclick = () => displayShelf($("#browse").getAttribute("aria-expanded") !== "true");
     $("#language").onclick = async () => {
-      const next = chinese() ? location.pathname.slice(3) : "/zh"+location.pathname;
+      const active = current?.pathname || location.pathname;
+      const next = chinese() ? active.slice(3) : "/zh"+active;
+      if (current && $("#reader").clientHeight) {
+        const saved = position();
+        positions.set(active,saved);
+        positions.set(next,{fraction:saved.fraction});
+      }
+      const focus = vault.classList.contains("focused");
       try {
         await mount(next);
+        if (focus) displayShelf(false);
         history.pushState(null,"",current?.pathname || base);
       } catch { if (!locked) $("#journal-note").textContent = label("Translation unavailable","译文暂不可用"); }
     };
@@ -341,18 +502,24 @@
 
   document.addEventListener("click", e => {
     if (!key) return;
+    if (!e.target.closest("#typography") && $("#typography")) $("#typography").open = false;
     if (e.target.closest(".journal-lock")) return userLock();
     const a = e.target.closest("a");
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.getAttribute("href").startsWith("#")) return;
     const row = rows.find(r => r.pathname === a.pathname);
     if (row && a.origin === location.origin && !a.hash) {
       e.preventDefault();
-      read(row);
+      const term = a.closest("#journal-results") ? $("#journal-search").value.trim().toLowerCase().split(/\s+/)[0] : "";
+      read(row,null,true,term);
     }
   });
   document.addEventListener("keydown", e => {
     if (!$("#vault") || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.isComposing || e.keyCode === 229) return; // Esc here only cancels the input method's candidates
+    if (e.key === "Escape" && $("#typography").open) {
+      $("#typography").open = false;
+      return $("#typography summary").focus();
+    }
     const field = e.target.closest("input,textarea,select,[contenteditable]");
     if (e.key === "Escape" && field) { // Esc while typing leaves the field (and clears the search); it never locks
       e.preventDefault();
@@ -364,10 +531,14 @@
     }
     if (e.key === "Escape") return userLock();
     if (field) return;
+    if (e.key === "[") {
+      $("#browse").click();
+      if ($("#reader").clientHeight) $("#reader").focus({preventScroll:true});
+    }
     if (e.key === "/") {
       e.preventDefault();
-      $("#vault").classList.add("browsing");
-      $("#browse").setAttribute("aria-expanded","true");
+      $("#typography").open = false;
+      displayShelf(true);
       $("#journal-search").focus();
     }
     if (current && ["ArrowLeft","ArrowRight"].includes(e.key)) {

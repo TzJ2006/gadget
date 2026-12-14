@@ -6,7 +6,7 @@
 .vault-bar strong{margin-right:auto;letter-spacing:-.04em;font-size:19px}
 .vault-bar button,.journal-lock,#periods button{padding:7px 12px;border-radius:20px;font-size:14px;cursor:pointer}
 .vault-bar a,#related a,#adjacent a,#resume a{color:var(--link)}
-#browse{display:none}
+#browse{display:block}
 .journal-lock,.vault-bar button:hover,#related a{background:var(--entry)}
 #shelf,#reader{overflow:auto;overscroll-behavior:contain;scroll-padding-top:20px}
 #shelf{background:var(--entry);padding:20px;border-right:1px solid var(--border)}
@@ -22,23 +22,73 @@
 #journal-note,#resume{margin:12px 0;font-size:13px}
 .journal-month summary{font-weight:600;cursor:pointer;padding:10px 0;border-top:1px solid var(--border)}
 .journal-month a,#journal-results a{display:block;padding:9px;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
-.journal-month time{font-variant-numeric:tabular-nums;margin-right:10px;font-size:12px}
+.journal-month a{display:flex;gap:10px;align-items:baseline;line-height:1.5}
+.journal-month time{flex-shrink:0;font-variant-numeric:tabular-nums;font-size:12px}
 #journal-results small{display:block}
 #shelf a:hover{background:var(--tertiary)}
 #shelf a[aria-current]{background:#0066cc;color:white}
-#reader{outline:none;position:relative}
-#reader .reading-progress{position:sticky;display:block}
-#paper{max-width:790px;margin:auto;padding:clamp(24px,5vw,76px) clamp(20px,4vw,42px) 20vh}
-#paper .post-title{font-size:clamp(28px,3.6vw,44px)}
-#paper .post-content{line-height:1.85}
+#reader{outline:none;position:relative;scroll-padding-top:60px;min-width:0}
+#reader .reading-progress{position:sticky;display:block;top:44px;height:2px}
+#reading-tools{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:14px;height:44px;padding:0 20px;background:var(--theme);border-bottom:1px solid var(--tertiary)}
+#chapters{font:inherit;font-size:14px;min-width:0;max-width:65%;text-overflow:ellipsis;cursor:pointer;border:0;background:var(--theme);color:var(--primary);padding:6px 4px}
+#percentage{margin-left:auto;color:var(--secondary);font-size:13px;font-variant-numeric:tabular-nums}
+#step{display:flex}
+#step a{font-size:24px;line-height:38px;width:38px;text-align:center;border-radius:10px}
+#step a:hover,#browse[aria-expanded=true]{background:var(--entry)}
+#paper{box-sizing:content-box;max-width:clamp(min(100%,var(--reading-width,680px)),64%,calc(var(--reading-width,680px)*1.5));margin:auto;padding:clamp(24px,3.5vw,56px) clamp(20px,4vw,46px) 14vh}
+#paper article{max-width:none}
+.post-single{--reading-size:18px;--reading-leading:1.8}
+.post-single pre code.language-text{white-space:pre-wrap}
+.logo-switches #typography summary{font-size:15px;padding:4px 8px}
+.logo-switches #typography>div{right:auto;left:0}
+#paper .post-header,.post-single .post-header{display:flex;flex-direction:column;margin:0 0 1.6em;font-size:15px;line-height:1.6}
+.post-single .breadcrumbs{display:none}
+.post-single .post-meta{order:-1;font-size:14px;line-height:1.6;color:var(--secondary);margin:0 0 10px;font-weight:500}
+.entry-caption{font-size:14px;color:var(--secondary);margin:0 0 10px;font-weight:500;white-space:pre-wrap}
+#paper .post-title,.post-single .post-title{font-size:clamp(26px,3vw,39px);line-height:1.24;overflow-wrap:anywhere}
+:is(#paper,.post-single) .post-content{font-size:var(--reading-size);line-height:var(--reading-leading);word-break:normal;overflow-wrap:anywhere;color:var(--primary)}
+:is(#paper,.post-single)[data-font=serif] .post-content{font-family:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
+:is(#paper,.post-single) .post-content :is(h2,h3,h4){scroll-margin-top:0;line-height:1.38;text-wrap:pretty;letter-spacing:-.015em}
+:is(#paper,.post-single) .post-content h2{font-size:1.38em;margin:2em 0 .75em;padding-top:1em;border-top:1px solid var(--tertiary)}
+:is(#paper,.post-single) .post-content>h2:first-child{margin-top:0;padding:0;border:0}
+:is(#paper,.post-single) .post-content h3{font-size:1.13em;margin:1.65em 0 .5em}
+:is(#paper,.post-single) .post-content p{margin-bottom:1em}
+:is(#paper,.post-single) .post-content li+li{margin-top:.45em}
+:is(#paper,.post-single) .post-content li::marker{color:var(--secondary)}
+:is(#paper,.post-single) .post-content mark{background:#ffdf85;color:#302008;border-radius:3px}
+:is(#paper,.post-single) .post-content :is(table,pre){display:block;max-width:100%;overflow-x:auto;font-size:.86em;line-height:1.55}
+:is(#paper,.post-single) .post-content table{word-break:normal;overflow-wrap:normal}
+:is(#paper,.post-single) .post-content pre:has(.copy-snippet){padding-top:36px}
+#paper .usage-card{--usage-bg:var(--entry);--usage-text:var(--primary);--usage-muted:var(--secondary);--usage-border:var(--border);--usage-bar-bg:var(--tertiary);overflow:auto}
+.vault-bar{position:relative;z-index:60}
+#typography{position:relative}
+#typography::details-content{transition:none;overflow:visible}
+#typography:not([open])>div{display:none}
+#typography summary{list-style:none;font:600 18px Georgia,serif;cursor:pointer;padding:9px;border-radius:10px}
+#typography summary::-webkit-details-marker{display:none}
+#typography[open] summary,#typography summary:hover{background:var(--entry)}
+#typography>div{position:absolute;z-index:50;top:calc(100% + 6px);right:0;width:264px;padding:20px;background:var(--theme);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 45px #0002;display:grid;gap:16px;max-height:calc(100dvh - 80px);overflow:auto}
+#typography label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#typography input{width:100%;accent-color:var(--link)}
+#typography select{background:var(--entry);color:var(--primary);border:none;border-radius:8px;padding:8px;font:inherit;width:55%}
+#reset-reading{background:var(--entry);color:var(--link)}
+@media(min-width:761px){
+  #vault.focused{grid-template-columns:minmax(0,1fr)}
+  #vault.focused #shelf{display:none}
+}
 #related,#adjacent{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 #related a{padding:5px 12px;border-radius:18px;font-size:13px}
 #adjacent{justify-content:space-between;margin-top:44px;border-top:1px solid var(--border);padding-top:20px}
 .menu a svg{vertical-align:-1px;margin-right:4px}
 @media(max-width:760px){
-  #vault{grid-template-columns:1fr}
-  #browse{display:block}
+  #vault{grid-template-columns:minmax(0,1fr)}
+  #reading-tools{padding:0 8px;gap:6px}
+  #typography>div{position:fixed;top:55px;right:10px}
+  #paper .post-title,.post-single .post-title{letter-spacing:-.02em}
+  #paper .usage-card{padding:16px}
+  #calendar{line-height:38px}
   .vault-bar{gap:4px;padding:0 10px}
+  #chapters{font-size:16px}
   .vault-bar button{padding:9px 7px}
   .vault-bar strong{font-size:15px}
   #vault:not(.browsing) #shelf,#vault.browsing #reader{display:none}

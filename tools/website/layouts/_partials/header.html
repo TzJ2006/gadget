@@ -33,6 +33,7 @@
             {{- end }}
 
             <div class="logo-switches">
+                {{ if and .IsPage (ne (lower .Section) "bugjournal") }}{{ partial "reading_settings.html" . }}{{ end }}
                 <site-appearance id="theme-toggle"></site-appearance>
                 {{- if (not site.Params.disableLangToggle) }}
                     {{- $lang := .Lang}}
